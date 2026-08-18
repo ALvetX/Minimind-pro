@@ -1,0 +1,88 @@
+# ============================================================
+# Minimind 0.5B - 训练环境
+# Python 3.10 + torch 2.8.0 + CUDA 12.x
+# ============================================================
+# 环境要求: Python 3.10, CUDA >= 12.4 (推荐 12.8)
+#
+# torch 安装 (单独执行, 不走 requirements.txt):
+#   pip install torch==2.8.0 torchvision torchaudio \
+#       --index-url https://download.pytorch.org/whl/cu128
+#
+# 安装顺序:
+#   1. 先装 torch
+#   2. pip install flash-attn==2.8.3.post1 --no-build-isolation
+#   3. pip install -r requirements.txt
+#
+# !! 重要: Qwen3.6-27B 教师模型需要 vLLM >= 0.19.0 !!
+# !! vLLM 0.19.0 要求 torch >= 2.9, 与训练环境冲突 !!
+# !! 因此教师模型部署使用独立环境, 见 requirements-infer.txt !!
+# !! verl 的 MOPD 通过 HTTP API 调用远程教师模型 !!
+# !! verl 对学生模型 rollout 使用 HF Transformers 后端 !!
+# ============================================================
+
+# ---- PyTorch 生态 (torch 需提前手动安装) ----
+torchvision==0.23.0
+torchaudio==2.8.0
+
+# ---- HuggingFace 生态 ----
+# transformers 4.57.6 是 ms-swift/verl 在 torch 2.8 轨道的实测版
+# 注意: Qwen3.6-27B (Qwen3Next 架构) 需 trust_remote_code=True
+transformers==4.57.6
+tokenizers>=0.21.0
+datasets>=3.0.0
+accelerate>=1.0.0
+safetensors>=0.4.0
+huggingface_hub>=0.26.0
+
+# ---- 训练框架 ----
+# ms-swift 4.2.3 官方推荐 torch 2.8.0, 内置 MuonClip 优化器插件
+ms-swift==4.2.3
+
+# verl 0.8.0 提供 cu128-torch2.8.0 镜像, 支持 GRPO/MOPD
+# MOPD 模式: 教师模型通过外部 vLLM 0.19.0 服务提供, 学生模型用 HF rollout
+verl==0.8.0
+
+# ---- 注意力与优化内核 ----
+# flash-attn 需 --no-build-isolation 安装:
+#   pip install flash-attn==2.8.3.post1 --no-build-isolation
+# 若无预编译 wheel, 设 MAX_JOBS=4 限制编译并行度
+flash-attn==2.8.3.post1
+
+# FLA 框架: KDA (Kimi Delta Attention) 实现, v0.5.1 起支持 KDA
+fla==0.5.2
+
+# Liger-Kernel: Triton 优化内核, 减少显存
+liger-kernel==0.8.1
+
+# ---- 分布式训练 ----
+# DeepSpeed 0.18.9 是 ms-swift 在 torch 2.8 轨道的实测推荐版
+deepspeed==0.18.9
+
+# ---- 数据处理 ----
+numpy>=1.26.0,<2.3.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+pandas>=2.0.0
+pyarrow>=14.0.0
+einops>=0.7.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+tiktoken>=0.7.0
+jieba>=0.42.1
+jsonlines>=4.0.0
+tqdm>=4.66.0
+
+# ---- 训练可视化 ----
+swanlab==0.9.2
+tensorboard>=2.15.0
+
+# ---- HTTP 客户端 (verl 调用远程教师模型 API) ----
+httpx>=0.27.0
+aiohttp>=3.9.0
+
+# ---- 工具库 ----
+PyYAML>=6.0
+rich>=13.7.0
+click>=8.1.0
+requests>=2.31.0
+omegaconf>=2.3.0

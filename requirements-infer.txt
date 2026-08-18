@@ -1,0 +1,40 @@
+# ============================================================
+# Minimind 0.5B - 教师模型推理环境
+# Qwen3.6-27B 部署专用 (独立 conda 环境)
+# ============================================================
+# !! 此环境与训练环境 (requirements.txt) 分离 !!
+# !! 原因: Qwen3.6-27B (Qwen3Next 架构) 需 vLLM >= 0.19.0 !!
+# !! vLLM 0.19.0 要求 torch >= 2.9, 与训练环境 torch 2.8.0 冲突 !!
+# !!
+# !! 创建方式:
+#   conda create -n minimind-infer python=3.10 -y
+#   conda activate minimind-infer
+#   pip install -r requirements-infer.txt
+#
+# !! 启动教师模型服务 (数据清洗 / MOPD 远程教师):
+#   vllm serve Qwen/Qwen3.6-27B \
+#       --tensor-parallel-size 2 \
+#       --max-model-len 131072 \
+#       --language-model-only \
+#       --host 0.0.0.0 --port 8000
+#
+# !! 训练环境通过 HTTP API 调用:
+#   http://<teacher-host>:8000/v1/chat/completions
+# ============================================================
+
+# vLLM 0.19.0+ 支持 Qwen3Next 架构 (Gated DeltaNet + Gated Attention + MTP)
+# 用 --torch-backend=auto 让 vLLM 自动解析兼容的 torch 版本
+vllm>=0.19.0
+
+# transformers 需较新版本以支持 Qwen3Next 的 modeling 代码
+transformers>=4.51.0
+
+# tokenizers 与 transformers 版本对齐
+tokenizers>=0.21.0
+
+# 基础数据处理 (数据清洗脚本用)
+numpy>=1.26.0
+pandas>=2.0.0
+tqdm>=4.66.0
+jsonlines>=4.0.0
+requests>=2.31.0
